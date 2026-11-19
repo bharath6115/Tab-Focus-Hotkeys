@@ -1,0 +1,36 @@
+{
+   "action": {
+      "default_title": "Tab Focus Hotkeys settings"
+   },
+   "background": {
+      "service_worker": "background/service-worker.js"
+   },
+   "commands": {
+      "jump": { "description": "Open Tab Launcher", "suggested_key": { "default": "Alt+J" } },
+      "site-1": { "description": "Focus or open website 1" },
+      "site-2": { "description": "Focus or open website 2" },
+      "site-3": { "description": "Focus or open website 3" },
+      "site-4": { "description": "Focus or open website 4" },
+      "site-5": { "description": "Focus or open website 5" },
+      "site-6": { "description": "Focus or open website 6" },
+      "site-7": { "description": "Focus or open website 7" },
+      "site-8": { "description": "Focus or open website 8" },
+      "site-9": { "description": "Focus or open website 9" },
+      "site-10": { "description": "Focus or open website 10" }
+   },
+   "description": "Define hotkeys to open or focus frequently used tabs.",
+   "host_permissions": [ "http://*/*", "https://*/*" ],
+   "icons": {
+      "128": "assets/icon128.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsL5TwSEC+5lRGOaNnY3BUV3t3n0jznQt5LJ6aivXKduwmGfUwMkmykw4HXJ0Ah33hiIMWc/AiFWzjEWn+VLLwSysuQPxMa2yaudDkf1u0NrGuLvi1jk4XJqQ5Islhu4sDHjf99madT9clgc6gSKauMwWbHNPi9z0Ls/rchXQGhnCNZcZv/cT1FM462C/ohOs+Xgf+XVTuosVDfhy2/axAVooAoN6HNOUKVSvfTf0frBfpy2TUJY5ZNXN7yR12a062oTcnhoqQivcpP1Zoxvg1A04NWR4q9ZmIR5UE+GGRwX+ZL8PcKHWdwsjVN3FjUxk/7XSrEg+O891kS1fwMHGjQIDAQAB",
+   "manifest_version": 3,
+   "name": "Tab Focus Hotkeys",
+   "options_ui": {
+      "open_in_tab": true,
+      "page": "options/index.html"
+   },
+   "permissions": [ "tabs", "storage" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "0.1.0"
+}

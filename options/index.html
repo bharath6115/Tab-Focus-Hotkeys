@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Settings page structure; options.js supplies mode selection and saved website behavior. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Tab Focus Hotkeys Settings</title>
+    <link rel="stylesheet" href="./options.css">
+    <script src="./options.js" defer></script>
+</head>
+<body>
+    <div class="tfh-page-shell">
+        <header class="tfh-brand-row">
+            <div class="tfh-brand-lockup">
+                <img class="tfh-logo" src="../assets/icon256.png" srcset="../assets/icon256.png 1x, ../assets/icon512.png 2x" alt="">
+                <div>
+                    <p class="tfh-eyebrow">TAB FOCUS HOTKEYS</p>
+                    <h1>Make your tabs one shortcut away.</h1>
+                    <p class="tfh-brand-description">Choose a workflow, add your favorite websites, and get back to them instantly.</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="tfh-card">
+            <div class="tfh-layout">
+                <aside class="tfh-sidebar" aria-label="Shortcut mode and help">
+                    <div class="tfh-sidebar-heading">
+                        <p class="tfh-eyebrow">WORKFLOW</p>
+                        <h2>Choose your shortcut style</h2>
+                        <p>Pick how you want to open your favorite websites.</p>
+                    </div>
+
+                    <fieldset class="tfh-mode-options">
+                        <legend class="tfh-visually-hidden">Shortcut mode</legend>
+                        <label class="tfh-mode-option">
+                            <input type="radio" name="mode-picker" value="direct">
+                            <span class="tfh-mode-option-content">
+                                <span class="tfh-mode-icon" aria-hidden="true">&#9000;</span>
+                                <span class="tfh-mode-copy"><strong>Website hotkeys</strong><small>One shortcut opens each website.</small></span>
+                                <span class="tfh-mode-active">ACTIVE</span>
+                            </span>
+                        </label>
+                        <label class="tfh-mode-option">
+                            <input type="radio" name="mode-picker" value="picker">
+                            <span class="tfh-mode-option-content">
+                                <span class="tfh-mode-icon" aria-hidden="true">&#10022;</span>
+                                <span class="tfh-mode-copy"><strong>Tab Launcher</strong><small>Open the launcher, then press a letter.</small></span>
+                                <span class="tfh-mode-active">ACTIVE</span>
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    <section id="direct-help" class="tfh-help">
+                        <p>Each website gets its own Chrome command. Save your websites, then assign their key combinations in Chrome.</p>
+                    </section>
+                    <section id="picker-help" class="tfh-help" hidden>
+                        <p>Open the Tab Launcher and press the letter assigned to your website.</p>
+                        <div class="tfh-launcher-shortcut">
+                            <span>Launcher shortcut</span>
+                            <kbd id="launcher-shortcut-value">Not assigned</kbd>
+                        </div>
+                    </section>
+
+                    <div class="tfh-sidebar-footer">
+                        <a class="tfh-shortcuts-button" href="chrome://extensions/shortcuts" data-open-shortcuts>
+                            Open shortcuts <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <a class="tfh-github-link" href="https://github.com/bharath6115/Tab-Focus-Hotkeys" target="_blank" rel="noopener noreferrer">
+                            View project on GitHub <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <p class="tfh-sync-note">Your settings sync with your Chrome profile.</p>
+                    </div>
+                </aside>
+
+                <section class="tfh-sites-panel" aria-labelledby="sites-title">
+                    <header class="tfh-list-heading">
+                        <div>
+                            <p class="tfh-eyebrow">YOUR SHORTCUTS</p>
+                            <h2 id="sites-title">Websites</h2>
+                            <p>Website lists are kept separately for each mode.</p>
+                        </div>
+                        <button id="add-site" class="tfh-add-button" type="button"><span aria-hidden="true">+</span> Add website</button>
+                    </header>
+
+                    <div class="tfh-column-head"><span>Command / key</span><span>Website URL</span><span>Assigned shortcut</span><span></span></div>
+                    <div id="site-entries"></div>
+                    <template id="direct-entry-template">
+                        <div class="tfh-entry">
+                            <select name="command" aria-label="Website command"></select>
+                            <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
+                            <span class="tfh-shortcut-value">Unassigned</span>
+                            <button name="remove" type="button" aria-label="Remove website">Remove</button>
+                        </div>
+                    </template>
+                    <template id="picker-entry-template">
+                        <div class="tfh-entry">
+                            <input name="shortcut" type="text" maxlength="1" placeholder="G" aria-label="Picker key" autocomplete="off" spellcheck="false">
+                            <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
+                            <span class="tfh-shortcut-value">Single letter in Tab Launcher</span>
+                            <button name="remove" type="button" aria-label="Remove website">Remove</button>
+                        </div>
+                    </template>
+
+                    <footer class="tfh-footer">
+                        <p id="status" role="status" aria-live="polite"></p>
+                        <div class="tfh-actions">
+                            <button id="cancel" type="button">Cancel</button>
+                            <button id="save" type="button">Save settings</button>
+                        </div>
+                    </footer>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

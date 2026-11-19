@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Tab Launcher popup structure; picker.js handles the selected letter. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Tab Launcher</title>
+    <link rel="stylesheet" href="./picker.css">
+    <script src="./picker.js" defer></script>
+</head>
+<body>
+    <main class="tfh-launcher-card">
+        <header class="tfh-launcher-heading">
+            <div class="tfh-launcher-brand">
+                <img class="tfh-launcher-logo" src="../assets/icon256.png" srcset="../assets/icon256.png 1x, ../assets/icon512.png 2x" alt="">
+                <div>
+                    <p class="tfh-launcher-eyebrow">TAB FOCUS HOTKEYS</p>
+                    <h1>Tab Launcher</h1>
+                </div>
+            </div>
+            <span class="tfh-escape-hint"><kbd>Esc</kbd> close</span>
+        </header>
+        <section class="tfh-launcher-content" aria-label="Choose a website">
+            <div id="prompt" class="tfh-key-display" aria-live="polite">?</div>
+            <div class="tfh-launcher-copy">
+                <p class="tfh-prompt-text">Type a site key</p>
+                <p id="result" class="tfh-picker-result" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
