@@ -197,6 +197,10 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 }
 .tfh-entry { padding: 12px 0; border-top: 1px solid var(--line); }
 .tfh-shortcut-value { color: var(--muted); font-size: var(--fs-sm); }
+.tfh-assigned-heading[hidden] { display: none; }
+.tfh-sites-panel .tfh-picker-entries .tfh-entry,
+.tfh-sites-panel .tfh-column-head:has(+ .tfh-picker-entries) { grid-template-columns: minmax(100px, 1.15fr) minmax(135px, 2fr) 54px; }
+.tfh-sites-panel .tfh-picker-entries .tfh-shortcut-value { display: none; }
 
 .tfh-entry button[name=remove] {
     justify-self: end;
@@ -230,6 +234,9 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 }
 #status { min-height: 21px; color: var(--muted); font-size: var(--fs-sm); }
 .tfh-actions { display: flex; gap: 8px; margin-left: auto; }
+.tfh-actions { flex: 1; align-items: center; justify-content: space-between; }
+.tfh-utility-actions, .tfh-save-actions { display: flex; gap: 8px; }
+#status { display: flex; flex: 1; min-width: 0; align-items: center; margin: 0 12px; }
 
 #save { color: var(--muted); }
 #save.tfh-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -316,7 +323,7 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 .tfh-sites-panel .tfh-entry button[name=remove] { padding: 0 4px; font-size: var(--fs-xs); }
 .tfh-sites-panel .tfh-footer { margin: auto calc(var(--panel-gutter) * -1) 0; padding: 14px var(--panel-gutter); }
 .tfh-sync-note { padding: 0 2px; color: var(--muted); font-size: var(--fs-xs); }
-.tfh-sites-panel .tfh-actions { flex: 0 0 auto; }
+.tfh-sites-panel .tfh-actions { flex: 1 1 auto; }
 
 @media (min-width: 861px) {
     html, body { height: 100%; overflow: hidden; }

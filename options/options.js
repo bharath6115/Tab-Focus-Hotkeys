@@ -22,6 +22,8 @@ function renderEditor(mode, entries) {
     entriesHost.replaceChildren();
     document.getElementById("direct-help").hidden = mode !== "direct";
     document.getElementById("picker-help").hidden = mode !== "picker";
+    document.querySelector(".tfh-assigned-heading").hidden = mode !== "direct";
+    entriesHost.classList.toggle("tfh-picker-entries", mode === "picker");
     for (const value of entries) {
         const template = document.getElementById(mode === "direct" ? "direct-entry-template" : "picker-entry-template");
         const row = template.content.firstElementChild.cloneNode(true);
@@ -130,6 +132,77 @@ document.getElementById("cancel").addEventListener("click", () => {
     draftPicker = structuredClone(savedState.picker);
     status.textContent = "Unsaved changes discarded.";
     renderEditor(savedState.mode, savedState.mode === "direct" ? draftDirect : draftPicker);
+});
+
+document.getElementById("export-settings").addEventListener("click", async () => {
+    if (currentMode === "direct") draftDirect = readEditor();
+    else draftPicker = readEditor();
+    const chromeCommands = await chrome.commands.getAll();
+    const backup = {
+        format: "tab-focus-hotkeys",
+        version: 1,
+        mode: currentMode,
+        hotkeys: draftDirect,
+        pickerHotkeys: draftPicker,
+        commandShortcuts: chromeCommands
+            .filter((command) => command.name === "jump" || commandNames.includes(command.name))
+            .map(({ name, shortcut }) => ({ command: name, shortcut: shortcut || "" }))
+    };
+    const blob = new Blob([`${JSON.stringify(backup, null, 2)}\n`], { type: "application/json" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "tab-focus-hotkeys-settings.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+    status.textContent = "Settings exported.";
+});
+
+document.getElementById("import-settings").addEventListener("click", () => {
+    document.getElementById("import-file").click();
+});
+
+document.getElementById("import-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+        const backup = JSON.parse(await file.text());
+        if (backup?.format !== "tab-focus-hotkeys" || backup.version !== 1 || !["direct", "picker"].includes(backup.mode)) {
+            throw new Error("This file is not a supported Tab Focus Hotkeys backup.");
+        }
+        const validateSites = (sites, mode) => {
+            if (!Array.isArray(sites) || sites.length > 10) throw new Error("Each mode must contain at most 10 websites.");
+            const normalized = sites.map((site) => {
+                const url = typeof site?.url === "string" ? site.url.trim() : "";
+                let parsedUrl;
+                try { parsedUrl = new URL(url); } catch { throw new Error("A website URL in the backup is invalid."); }
+                if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error("Website URLs must use HTTP or HTTPS.");
+                if (mode === "direct") {
+                    if (!commandNames.includes(site.command)) throw new Error("A direct website has an invalid command slot.");
+                    return { command: site.command, url };
+                }
+                const shortcut = typeof site.shortcut === "string" ? site.shortcut.trim() : "";
+                if (!/^[a-z0-9]$/i.test(shortcut)) throw new Error("Launcher keys must be one letter or number.");
+                return { shortcut: shortcut.toLocaleUpperCase(), url };
+            });
+            const identifiers = normalized.map((site) => mode === "direct" ? site.command : site.shortcut.toLocaleUpperCase());
+            if (new Set(identifiers).size !== identifiers.length) throw new Error(mode === "direct" ? "Direct command slots must be unique." : "Launcher keys must be unique.");
+            return normalized;
+        };
+        draftDirect = validateSites(backup.hotkeys, "direct");
+        draftPicker = validateSites(backup.pickerHotkeys, "picker");
+        renderEditor(backup.mode, backup.mode === "direct" ? draftDirect : draftPicker);
+        const importedShortcuts = Array.isArray(backup.commandShortcuts)
+            ? backup.commandShortcuts.filter((item) => item?.command && item.shortcut)
+            : [];
+        const shortcutNote = importedShortcuts.length
+            ? ` Shortcut mappings are included (${importedShortcuts.map((item) => `${item.command}: ${item.shortcut}`).join(", ")}), but Chrome requires assigning them manually in its shortcuts page.`
+            : " Chrome shortcut assignments are not included in this backup.";
+        status.textContent = `Backup loaded. Review the settings, then save to apply them.${shortcutNote}`;
+    } catch (error) {
+        status.textContent = error.message || "Could not import this settings file.";
+    }
 });
 
 async function loadSettings() {

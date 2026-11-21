@@ -83,7 +83,7 @@
                         <button id="add-site" class="tfh-add-button" type="button"><span aria-hidden="true">+</span> Add website</button>
                     </header>
 
-                    <div class="tfh-column-head"><span>Command / key</span><span>Website URL</span><span>Assigned shortcut</span><span></span></div>
+                    <div class="tfh-column-head"><span>Command / key</span><span>Website URL</span><span class="tfh-assigned-heading">Assigned shortcut</span><span></span></div>
                     <div id="site-entries"></div>
                     <template id="direct-entry-template">
                         <div class="tfh-entry">
@@ -103,10 +103,17 @@
                     </template>
 
                     <footer class="tfh-footer">
-                        <p id="status" role="status" aria-live="polite"></p>
                         <div class="tfh-actions">
-                            <button id="cancel" type="button">Cancel</button>
-                            <button id="save" type="button">Save settings</button>
+                            <div class="tfh-utility-actions">
+                                <button id="export-settings" type="button">Export</button>
+                                <button id="import-settings" type="button">Import</button>
+                                <input id="import-file" type="file" accept="application/json,.json" hidden>
+                            </div>
+                            <p id="status" role="status" aria-live="polite"></p>
+                            <div class="tfh-save-actions">
+                                <button id="cancel" type="button">Cancel</button>
+                                <button id="save" type="button">Save settings</button>
+                            </div>
                         </div>
                     </footer>
                 </section>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab Focus Hotkeys</title>
+    <link rel="stylesheet" href="./popup.css">
+    <script src="./popup.js" defer></script>
+</head>
+<body>
+    <main class="popup">
+        <header>
+            <img src="../assets/icon128.png" alt="">
+            <div><h1>Tab Focus Hotkeys</h1></div>
+        </header>
+        <fieldset class="modes">
+            <legend>Mode</legend>
+            <label><input type="radio" name="mode" value="direct"><span>Website hotkeys</span></label>
+            <label><input type="radio" name="mode" value="picker"><span>Tab Launcher</span></label>
+        </fieldset>
+        <section class="add-section" aria-labelledby="add-title">
+            <h2 id="add-title">Add current website</h2>
+            <p id="current-site" class="current-site">Finding current website…</p>
+            <div class="add-controls">
+                <label id="key-field"><span id="key-label">Launcher key</span><input id="site-key" maxlength="1" placeholder="G" autocomplete="off" spellcheck="false"></label>
+                <label id="command-field" hidden><span>Command slot</span><select id="site-command"></select></label>
+                <button id="add-site" type="button">Add site</button>
+            </div>
+        </section>
+        <p id="status" role="status" aria-live="polite"></p>
+        <footer>
+            <a id="shortcut-link" href="chrome://extensions/shortcuts">Shortcuts</a>
+            <button id="settings" type="button">Settings</button>
+            <a href="https://github.com/bharath6115/Tab-Focus-Hotkeys" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </footer>
+    </main>
+</body>
+</html>

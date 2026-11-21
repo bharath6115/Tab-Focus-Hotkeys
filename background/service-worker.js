@@ -1,9 +1,15 @@
-// MV3 service worker: handles extension commands, opens settings, and focuses or opens configured sites.
+// MV3 service worker: routes Chrome keyboard commands and launcher requests to saved sites.
+/** The `site-1` through `site-10` command names declared in manifest.json. */
 const SITE_COMMANDS = new Set(Array.from({ length: 10 }, (_, index) => `site-${index + 1}`));
 let launcherOpenPromise = null;
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
-
+/**
+ * Handle shortcuts assigned on Chrome's extensions/shortcuts page.
+ * `jump` opens the Tab Launcher only while picker mode is active. A `site-N`
+ * command focuses or opens its saved URL only while direct mode is active;
+ * Chrome decides which key combination invokes each command.
+ * @param {string} command Chrome command name from the manifest.
+ */
 chrome.commands.onCommand.addListener(async (command) => {
     const { mode = "picker", hotkeys = [] } = await chrome.storage.sync.get(["mode", "hotkeys"]);
 
@@ -19,6 +25,12 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (entry) await focusOrOpen(entry.url);
 });
 
+/**
+ * Focus the existing Tab Launcher window or create it when none is open.
+ * The shared promise prevents duplicate launcher windows from simultaneous
+ * invocations of the `jump` command.
+ * @returns {Promise<void>}
+ */
 async function focusOrCreateLauncher() {
     if (launcherOpenPromise) {
         await launcherOpenPromise;
@@ -57,6 +69,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
 });
 
+/**
+ * Activate an open tab matching a saved URL, or create a tab and bring browser into focus when no match exists.
+ * @param {string} rawUrl Configured website URL.
+ * @returns {Promise<void>}
+ */
 async function focusOrOpen(rawUrl) {
     const url = ensureHttp(rawUrl);
     const wwwUrl = url.replace(/^(https?:\/\/)/i, "$1www.");
@@ -66,14 +83,18 @@ async function focusOrOpen(rawUrl) {
         await chrome.tabs.update(tabs[0].id, { active: true });
         await chrome.windows.update(tabs[0].windowId, { focused: true });
     } else {
-        await chrome.tabs.create({ url });
+        const newTab = await chrome.tabs.create({ url, active: true });
+        // Creating an active tab does not focus its browser window.
+        await chrome.windows.update(newTab.windowId, { focused: true });
     }
 }
 
+/** Add HTTPS when a configured URL does not include an HTTP scheme. */
 function ensureHttp(url) {
     return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
 
+/** Build a Chrome match pattern that includes paths below the supplied URL. */
 function urlPattern(url) {
     return `${url.replace(/\/$/, "")}/*`;
 }
