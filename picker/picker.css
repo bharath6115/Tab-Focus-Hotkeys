@@ -1,16 +1,16 @@
 /* Compact launcher styling uses the settings page palette and type scale. */
 :root {
     color-scheme: light dark;
-    --page: #f5eddd;
-    --surface: #fffbf2;
-    --surface-2: #faf3e3;
-    --ink: #14282f;
-    --muted: #5b6b6e;
-    --line: #e6dcc7;
-    --line-strong: #c8bca3;
-    --accent: #1c8ea5;
-    --link: #0b7489;
-    --danger: #c8372d;
+    --page: #e9eef4;
+    --surface: #f7f9fc;
+    --surface-2: #eff3f8;
+    --ink: #0e1a33;
+    --muted: #566174;
+    --line: #dbe2eb;
+    --line-strong: #bcc7d5;
+    --accent: #2db8f5;
+    --link: #0a78b8;
+    --danger: #d93a46;
     --radius: 6px;
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--ink);
@@ -19,22 +19,38 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --page: #11191d;
-        --surface: #172127;
-        --surface-2: #1b272e;
-        --ink: #eee8da;
-        --muted: #9aa8ab;
-        --line: #2a383f;
-        --line-strong: #40525a;
-        --accent: #3a9fb3;
-        --link: #78bccb;
-        --danger: #ff8078;
+        --page: #0f1115;
+        --surface: #171a21;
+        --surface-2: #13161c;
+        --ink: #eceef2;
+        --muted: #9aa1ad;
+        --line: #242934;
+        --line-strong: #363d4b;
+        --accent: #2db8f5;
+        --link: #2db8f5;
+        --danger: #ff6b6b;
     }
 }
 
-* { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; min-width: 340px; min-height: 150px; margin: 0; }
-body { display: grid; place-items: center; padding: 12px; background: var(--page); }
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-width: 340px;
+    min-height: 150px;
+    margin: 0;
+}
+
+body {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: var(--page);
+}
 
 .tfh-launcher-card {
     display: grid;
@@ -46,21 +62,106 @@ body { display: grid; place-items: center; padding: 12px; background: var(--page
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: var(--surface);
-    box-shadow: 0 9px 26px #14282f18;
+    box-shadow: 0 9px 26px #0e1a3322;
 }
 
-.tfh-launcher-heading, .tfh-launcher-brand { display: flex; align-items: center; }
-.tfh-launcher-heading { justify-content: space-between; gap: 12px; }
-.tfh-launcher-brand { gap: 10px; min-width: 0; }
-.tfh-launcher-logo { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 9px; }
-.tfh-launcher-eyebrow { margin: 0 0 1px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; }
-h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; }
-.tfh-escape-hint { color: var(--muted); font-size: 11px; white-space: nowrap; }
-kbd { padding: 2px 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-2); color: var(--ink); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.tfh-launcher-heading,
+.tfh-launcher-brand {
+    display: flex;
+    align-items: center;
+}
 
-.tfh-launcher-content { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
-.tfh-key-display { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-radius: var(--radius); background: var(--surface); color: var(--link); font: 750 21px/1 ui-monospace, SFMono-Regular, Consolas, monospace; text-transform: uppercase; }
-.tfh-launcher-copy { min-width: 0; }
-.tfh-prompt-text { margin: 0; color: var(--ink); font-size: 13px; font-weight: 650; }
-.tfh-picker-result { margin: 2px 0 0; color: var(--danger); font-size: 11px; font-weight: 650; }
-.tfh-picker-result:empty { display: none; }
+.tfh-launcher-heading {
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tfh-launcher-brand {
+    gap: 10px;
+    min-width: 0;
+}
+
+.tfh-launcher-logo {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 9px;
+}
+
+.tfh-launcher-eyebrow {
+    margin: 0 0 1px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tfh-escape-hint {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+kbd {
+    padding: 2px 5px;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 10px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.tfh-launcher-content {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 66px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.tfh-key-display {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--link);
+    font: 750 21px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    text-transform: uppercase;
+}
+
+.tfh-launcher-copy {
+    min-width: 0;
+}
+
+.tfh-prompt-text {
+    margin: 0;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.tfh-picker-result {
+    margin: 2px 0 0;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.tfh-picker-result:empty {
+    display: none;
+}

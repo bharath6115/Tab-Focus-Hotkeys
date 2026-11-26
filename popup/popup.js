@@ -14,7 +14,6 @@ function render() {
     document.getElementById("key-field").hidden = mode !== "picker";
     document.getElementById("command-field").hidden = mode !== "direct";
     document.getElementById("key-label").textContent = "Launcher key";
-    document.getElementById("shortcut-link").hidden = mode !== "direct";
     const used = new Set(directSites.map((site) => site.command));
     commandSelect.replaceChildren();
     commands.filter((command) => !used.has(command)).forEach((command) => { const option = document.createElement("option"); option.value = command; option.textContent = `Website ${command.slice(5)}`; commandSelect.append(option); });

@@ -22,7 +22,8 @@
    "description": "Define hotkeys to open or focus frequently used tabs.",
    "host_permissions": [ "http://*/*", "https://*/*" ],
    "icons": {
-      "128": "assets/icon128.png"
+      "128": "assets/icon128.png",
+      "256": "assets/icon256.png"
    },
    "manifest_version": 3,
    "name": "Tab Focus Hotkeys",

@@ -1,46 +1,41 @@
 # Tab Focus Hotkeys
 
-
-Tab Focus Hotkeys switches to frequently used websites. Choose direct website shortcuts or the Tab Launcher workflow in settings.
+Tab Focus Hotkeys opens frequently used websites or switches to a matching tab. Choose between **Website hotkeys** and **Tab Launcher** mode in the extension popup or settings page. Each mode has its own saved website list.
 
 ## How it works
 
-The service worker listens for Chrome commands and messages from the picker. It checks the selected mode, reads the corresponding saved website assignment, and focuses a matching tab or opens the URL.
+In Website hotkeys mode, each website is assigned one of ten Chrome command slots. In Tab Launcher mode, a Chrome command opens the launcher, where a letter or number selects a website. The service worker then activates a matching tab or opens the configured URL in a new tab.
 
 ```mermaid
 flowchart TD
-    A[Chrome command shortcut] --> B[Service worker receives command]
-    B --> C{Selected mode?}
-    C -->|Website hotkeys| D[Site command identifies website]
-    D --> E[Read URL from direct website list]
-    E --> H[Find matching open tab]
-    H --> I{Tab found?}
-    I -->|Yes| J[Activate tab and focus its window]
-    I -->|No| K[Open website in a new tab]
-    C -->|Tab Launcher| L[Launcher command opens picker popup]
-    L --> M[User presses configured letter]
-    M --> N[Picker sends URL to service worker]
-    N --> H
+    A[Chrome shortcut] --> B[Service worker checks selected mode]
+    B -->|Website hotkeys| C[Site command selects saved URL]
+    C --> E[Find matching tab]
+    B -->|Tab Launcher| D[Open or focus launcher]
+    D --> F[Press assigned letter or number]
+    F --> G[Picker sends saved URL]
+    G --> E
+    E --> H{Matching tab found?}
+    H -->|Yes| I[Activate tab and focus its window]
+    H -->|No| J[Open URL in a new tab]
 ```
 
-In **Website hotkeys** mode, assign a Chrome command shortcut to each website. The command focuses an open matching tab or opens the URL in a new tab.
+The Tab Launcher command is suggested as **Alt+Shift+J**. Chrome or your operating system may assign a different shortcut. The launcher closes after a selection; press **Escape** to close it without selecting. If a key has no website assigned, it displays “Not Found.”
 
-In **Tab Launcher** mode, press the Tab Launcher shortcut (suggested as **Alt+J**) and then the configured single letter. Press **Escape** to close the picker.
-
-Press **Escape** to close the prompt. If a letter is not configured, the prompt displays “Not Found.”
+Matching checks the configured URL and paths below it, plus the equivalent URL with `www.` added to the hostname. For broad matching across a site, configure its origin, such as `https://example.com`.
 
 ## Configure shortcuts
 
-1. Open the extension options and choose a shortcut mode.
-2. Add websites and save. Each mode keeps its own saved list.
-3. In Website hotkeys mode, set each command's key combination in `chrome://extensions/shortcuts`. Chrome does not let extensions set arbitrary global shortcuts from their options page.
-4. In Tab Launcher mode, assign a single letter per website and set the Tab Launcher command in Chrome's shortcut settings.
+1. Open the extension popup from Chrome's toolbar to switch modes and quickly add the current website. In Website hotkeys mode, choose a free command slot; in Tab Launcher mode, enter one letter or number.
+2. Open **Settings** to edit either website list, assign command slots or launcher keys, and save changes. Website lists are kept separately for each mode.
+3. In Website hotkeys mode, assign a key combination to each website command in `chrome://extensions/shortcuts`. In Tab Launcher mode, assign a key combination to the **Open Tab Launcher** command there. Chrome manages these command shortcuts.
+4. Use **Export** and **Import** in Settings to back up or load the mode, website lists, and shortcut mapping information. After importing, review the settings and choose **Save settings**. Chrome requires shortcut combinations to be assigned in its shortcuts page; importing does not apply those assignments.
 
-For example, in picker mode configure `G` with `https://mail.google.com`. In direct mode, assign a Chrome shortcut to the Gmail command instead.
+Website URLs must use HTTP or HTTPS. For example, assign `G` to `https://mail.google.com` in Tab Launcher mode, or assign a Chrome shortcut to that website's command slot in Website hotkeys mode.
 
 ## Installation
 
-This repository has no build step. To load it locally in Chrome:
+There is no build step. To load the extension locally in Chrome:
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
@@ -48,26 +43,18 @@ This repository has no build step. To load it locally in Chrome:
 
 ## Repository files
 
-- `manifest.json` is Chrome's extension entry point. It declares the service worker, commands, permissions, toolbar action, and settings page. JSON does not support comments, so this README documents its role.
-- `background/service-worker.js` is the Manifest V3 service worker. It listens for Chrome commands and messages, then focuses a matching tab or opens the requested site.
-- `options/index.html` defines the settings page structure and controls.
-- `options/options.css` styles the settings page, including its responsive two-pane layout.
-- `options/options.js` loads and saves both shortcut modes, builds website rows, and displays assigned Chrome shortcuts.
-- `picker/index.html` and `picker/picker.css` define and style the Tab Launcher popup.
-- `picker/picker.js` reads the selected letter and sends its website URL to the service worker.
-- `assets/icon128.png` is the manifest icon. `assets/icon256.png` and `assets/icon512.png` provide sharper settings-header artwork on high-density displays; `assets/icon1024.png` is the full-resolution source artwork.
+- `manifest.json` declares the Manifest V3 service worker, commands, permissions, toolbar popup, and settings page.
+- `background/service-worker.js` handles commands and picker requests, finds matching tabs, and opens requested websites.
+- `popup/` contains the toolbar popup for choosing a mode and adding the current website.
+- `options/` contains the settings page for managing both website lists, Chrome command assignments, and import/export.
+- `picker/` contains the Tab Launcher window and its key handling.
+- `assets/icon128.png` and `assets/icon256.png` are declared as extension icons. The settings page and launcher also use `icon256.png` and `icon512.png` for high-density displays; `icon1024.png` is the source artwork.
 
-## Permissions
+## Permissions and storage
 
-The extension requests `tabs` and `storage` permissions. It also declares HTTP and HTTPS host permissions so it can find tabs matching configured web addresses. Shortcut entries are stored using `chrome.storage.sync` and can sync with the signed-in Chrome profile.
-
-## Notes
-
-- The suggested global shortcut is **Alt+J**, but Chrome settings or platform conflicts may change its actual assignment.
-- The Tab Launcher uses a single letter to select a website.
-- URL matching is based on the configured URL and its paths, with an additional `www.` match. Enter a site origin such as `https://example.com` for broad matching across that site's paths.
+The extension requests the `tabs` and `storage` permissions and declares HTTP and HTTPS host permissions to find matching tabs. Settings are stored with `chrome.storage.sync` and can sync with the signed-in Chrome profile.
 
 ## TODO
 
-- Cycle through matching tabs when multiple matches exist and the active window already contains one of them.
-- Add import/export for all user settings, including both shortcut modes and their website assignments.
+- Add an option for each website to match the first tab or cycle through matches when multiple matching tabs are open.
+- Add a global option or per-website setting to open websites in a private or regular window by default.

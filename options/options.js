@@ -18,7 +18,10 @@ function readEditor(mode = currentMode, includeIncomplete = false) {
 
 function renderEditor(mode, entries) {
     currentMode = mode;
-    modeInputs.forEach((input) => { input.checked = input.value === mode; });
+    modeInputs.forEach((input) => {
+        input.checked = input.value === mode;
+        input.closest(".tfh-mode-option").classList.toggle("is-active", input.value === savedState?.mode);
+    });
     entriesHost.replaceChildren();
     document.getElementById("direct-help").hidden = mode !== "direct";
     document.getElementById("picker-help").hidden = mode !== "picker";
@@ -122,6 +125,9 @@ document.getElementById("save").addEventListener("click", async () => {
     }
     await chrome.storage.sync.set({ mode: currentMode, hotkeys: draftDirect, pickerHotkeys: draftPicker });
     savedState = { mode: currentMode, direct: structuredClone(draftDirect), picker: structuredClone(draftPicker) };
+    modeInputs.forEach((input) => {
+        input.closest(".tfh-mode-option").classList.toggle("is-active", input.value === savedState.mode);
+    });
     status.textContent = "Settings saved.";
     detectChanges();
 });
