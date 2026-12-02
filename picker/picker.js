@@ -18,8 +18,13 @@ async function handlePickerKey(event) {
     }
 
     try {
-        await chrome.runtime.sendMessage({ url: entry.url });
-    } finally {
+        const response = await chrome.runtime.sendMessage({ url: entry.url, matchBehavior: entry.matchBehavior });
+        if (response?.status === "error") {
+            document.getElementById("result").textContent = response.message || "The request could not be completed.";
+            return;
+        }
         window.close();
+    } catch (error) {
+        document.getElementById("result").textContent = error.message || "The request could not be completed.";
     }
 }

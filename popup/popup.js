@@ -11,13 +11,14 @@ function hostLabel(url) { try { return new URL(url).hostname; } catch { return u
 
 function render() {
     modeInputs.forEach((input) => { input.checked = input.value === mode; });
-    document.getElementById("key-field").hidden = mode !== "picker";
-    document.getElementById("command-field").hidden = mode !== "direct";
+    document.getElementById("add-section").hidden = mode === "hybrid";
+    document.getElementById("key-field").hidden = mode === "direct";
+    document.getElementById("command-field").hidden = mode === "picker";
     document.getElementById("key-label").textContent = "Launcher key";
     const used = new Set(directSites.map((site) => site.command));
     commandSelect.replaceChildren();
     commands.filter((command) => !used.has(command)).forEach((command) => { const option = document.createElement("option"); option.value = command; option.textContent = `Website ${command.slice(5)}`; commandSelect.append(option); });
-    document.getElementById("add-site").disabled = !currentTab?.url || (mode === "direct" && !commandSelect.options.length);
+    document.getElementById("add-site").disabled = !currentTab?.url || ((mode === "direct" || mode === "hybrid") && !commandSelect.options.length);
 }
 
 async function saveSites() { await chrome.storage.sync.set({ hotkeys: directSites, pickerHotkeys: pickerSites }); }
@@ -26,22 +27,26 @@ modeInputs.forEach((input) => input.addEventListener("change", async () => {
     if (!input.checked) return;
     mode = input.value;
     await chrome.storage.sync.set({ mode });
-    status.textContent = `${mode === "direct" ? "Website hotkeys" : "Tab Launcher"} mode is on.`;
+    status.textContent = `${mode === "direct" ? "Website hotkeys" : mode === "picker" ? "Tab Launcher" : "Hybrid"} mode is on.`;
     render();
 }));
 
 document.getElementById("add-site").addEventListener("click", async () => {
     status.textContent = "";
     if (!currentTab?.url || !/^https?:\/\//i.test(currentTab.url)) { status.textContent = "This page cannot be added."; return; }
-    if (mode === "direct") {
-        const command = commandSelect.value;
-        if (!command) { status.textContent = "All 10 website slots are in use."; return; }
-        directSites.push({ command, url: currentTab.url });
-    } else {
-        const shortcut = keyInput.value.trim().toLocaleUpperCase();
+    let shortcut = "";
+    if (mode === "picker" || mode === "hybrid") {
+        shortcut = keyInput.value.trim().toLocaleUpperCase();
         if (!/^[a-z0-9]$/i.test(shortcut)) { status.textContent = "Enter one letter or number for this site."; keyInput.focus(); return; }
         if (pickerSites.some((site) => site.shortcut.toLocaleUpperCase() === shortcut)) { status.textContent = `The ${shortcut} key is already assigned.`; keyInput.focus(); return; }
-        pickerSites.push({ shortcut, url: currentTab.url });
+    }
+    if (mode === "direct" || mode === "hybrid") {
+        const command = commandSelect.value;
+        if (!command) { status.textContent = "All 10 website slots are in use."; return; }
+        directSites.push({ command, url: currentTab.url, matchBehavior: "cycle" });
+    }
+    if (mode === "picker" || mode === "hybrid") {
+        pickerSites.push({ shortcut, url: currentTab.url, matchBehavior: "cycle" });
     }
     await saveSites();
     status.textContent = "Website added.";
@@ -55,10 +60,10 @@ document.getElementById("shortcut-link").addEventListener("click", (event) => { 
 async function init() {
     const [stored, tabs] = await Promise.all([chrome.storage.sync.get(["mode", "hotkeys", "pickerHotkeys"]), chrome.tabs.query({ active: true, currentWindow: true })]);
     mode = stored.mode || "direct";
-    directSites = (stored.hotkeys || []).filter((site) => site.command && site.url).map(({ command, url }) => ({ command, url }));
+    directSites = (stored.hotkeys || []).filter((site) => site.command && site.url).map(({ command, url, matchBehavior }) => ({ command, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }));
     pickerSites = Array.isArray(stored.pickerHotkeys)
-        ? stored.pickerHotkeys.filter((site) => site.shortcut && site.url).map(({ shortcut, url }) => ({ shortcut, url }))
-        : (stored.hotkeys || []).filter((site) => site.shortcut && site.url).map(({ shortcut, url }) => ({ shortcut, url }));
+        ? stored.pickerHotkeys.filter((site) => site.shortcut && site.url).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }))
+        : (stored.hotkeys || []).filter((site) => site.shortcut && site.url).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }));
     currentTab = tabs[0] || null;
     const label = document.getElementById("current-site");
     if (currentTab?.url && /^https?:\/\//i.test(currentTab.url)) { label.textContent = currentTab.title || hostLabel(currentTab.url); label.title = currentTab.url; }

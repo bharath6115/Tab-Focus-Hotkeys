@@ -31,8 +31,13 @@
                         <p>Pick how you want to open your favorite websites.</p>
                     </div>
 
+                    <label class="tfh-hybrid-toggle">
+                        <input id="hybrid-mode-toggle" type="checkbox">
+                        <span class="tfh-hybrid-toggle-copy"><strong>Hybrid mode</strong><small>Enable both shortcut systems.</small></span>
+                    </label>
+
                     <fieldset class="tfh-mode-options">
-                        <legend class="tfh-visually-hidden">Shortcut mode</legend>
+                        <legend class="tfh-visually-hidden">Website list to edit</legend>
                         <label class="tfh-mode-option">
                             <input type="radio" name="mode-picker" value="direct">
                             <span class="tfh-mode-option-content">
@@ -61,13 +66,20 @@
                             <kbd id="launcher-shortcut-value">Not assigned</kbd>
                         </div>
                     </section>
+                    <section id="hybrid-help" class="tfh-help" hidden>
+                        <p>Website shortcuts and the Tab Launcher are both active.</p>
+                        <div class="tfh-launcher-shortcut">
+                            <span>Launcher shortcut</span>
+                            <kbd id="hybrid-launcher-shortcut-value">Not assigned</kbd>
+                        </div>
+                    </section>
 
                     <div class="tfh-sidebar-footer">
                         <a class="tfh-shortcuts-button" href="chrome://extensions/shortcuts" data-open-shortcuts>
                             Open shortcuts <span aria-hidden="true">&#8599;</span>
                         </a>
                         <a class="tfh-github-link" href="https://github.com/bharath6115/Tab-Focus-Hotkeys" target="_blank" rel="noopener noreferrer">
-                            View project on GitHub <span aria-hidden="true">&#8599;</span>
+                            GitHub <span aria-hidden="true">&#8599;</span>
                         </a>
                         <p class="tfh-sync-note">Your settings sync with your Chrome profile.</p>
                     </div>
@@ -83,10 +95,11 @@
                         <button id="add-site" class="tfh-add-button" type="button"><span aria-hidden="true">+</span> Add website</button>
                     </header>
 
-                    <div class="tfh-column-head"><span>Command / key</span><span>Website URL</span><span class="tfh-assigned-heading">Assigned shortcut</span><span></span></div>
+                    <div class="tfh-column-head"><span class="tfh-cycle-heading" title="Cycle through matching tabs">Cycle</span><span>Command / key</span><span>Website URL</span><span class="tfh-assigned-heading">Assigned shortcut</span><span></span></div>
                     <div id="site-entries"></div>
                     <template id="direct-entry-template">
                         <div class="tfh-entry">
+                            <input class="tfh-cycle-checkbox" name="cycle" type="checkbox" aria-label="Cycle through matching tabs">
                             <select name="command" aria-label="Website command"></select>
                             <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
                             <span class="tfh-shortcut-value">Unassigned</span>
@@ -95,6 +108,7 @@
                     </template>
                     <template id="picker-entry-template">
                         <div class="tfh-entry">
+                            <input class="tfh-cycle-checkbox" name="cycle" type="checkbox" aria-label="Cycle through matching tabs">
                             <input name="shortcut" type="text" maxlength="1" placeholder="G" aria-label="Picker key" autocomplete="off" spellcheck="false">
                             <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
                             <span class="tfh-shortcut-value">Single letter in Tab Launcher</span>
