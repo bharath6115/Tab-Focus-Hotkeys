@@ -127,6 +127,8 @@ Tab-Focus-Hotkeys/
 |-- popup/                        # Toolbar popup
 |-- options/                      # Settings and import/export
 |-- picker/                       # Tab Launcher
+|-- docs/
+|   `-- screenshots/              # Screenshots
 `-- assets/                       # Extension icons
 ```
 
@@ -136,7 +138,7 @@ Tab-Focus-Hotkeys/
 - Website commands retrieve the focused window and settings concurrently.
 - Matching tabs are queried using the configured URL and its `www.` equivalent.
 - The active-tab query is only needed when cycling is enabled and the current tab is not already available.
-- Each shortcut or launcher selection has a **2-second deadline**. On timeout, subsequent API calls are skipped and a `timed-out` outcome is logged. Already-running Chrome API calls cannot be cancelled.
+- Each shortcut or launcher selection has a **3-second deadline**. On timeout, subsequent API calls are skipped and a `timed-out` outcome is logged. Already-running Chrome API calls cannot be cancelled.
 - Benchmark logging uses the `[Tab Focus Hotkeys benchmark]` prefix and records individual API timings and total command handling time.
 
 ### Chrome APIs
