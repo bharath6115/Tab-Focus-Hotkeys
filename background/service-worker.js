@@ -8,7 +8,7 @@ let settingsLoadPromise = null;
 let settingsRevision = 0;
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "sync" || (!changes.mode && !changes.hotkeys)) return;
+    if (areaName !== "sync" || (!changes.mode && !changes.hotkeys && !changes.cycleAll)) return;
     settingsRevision += 1;
     settingsCache = null;
 });
@@ -24,13 +24,8 @@ chrome.commands.onCommand.addListener(async (command) => {
     const commandStartedAt = performance.now();
     const timings = createRequestTimings(commandStartedAt);
     try {
-        const [settings, lastFocusedWindow] = await Promise.all([
-            getHotkeySettings(timings),
-            command === "jump" ? Promise.resolve(null) : measureApi(timings, "getLastFocusedWindow", () =>
-                chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] })
-            )
-        ]);
-        const { mode = "picker", hotkeys = [] } = settings;
+        const settings = await getHotkeySettings(timings);
+        const { mode = "picker", hotkeys = [], cycleAll = true } = settings;
 
         if (command === "jump") {
             if (mode === "picker" || mode === "hybrid") {
@@ -43,8 +38,18 @@ chrome.commands.onCommand.addListener(async (command) => {
         if ((mode !== "direct" && mode !== "hybrid") || !SITE_COMMANDS.has(command)) return;
         const entry = hotkeys.find((hotkey) => hotkey.command === command && hotkey.url);
         if (!entry) return;
+        if (entry.incognito === true) {
+            const siteActionStartedAt = performance.now();
+            await focusOrOpen(entry.url, cycleAll, true, timings);
+            timings.siteActionMs = performance.now() - siteActionStartedAt;
+            logBenchmark({ command, outcome: "site-activated", ...timings, totalMs: performance.now() - commandStartedAt });
+            return;
+        }
+        const lastFocusedWindow = await measureApi(timings, "getLastFocusedWindow", () =>
+            chrome.windows.getLastFocused({ populate: true })
+        );
         const focusCheckStartedAt = performance.now();
-        const focusRecovery = await focusUnfocusedBrowserWindow(entry.url, timings, lastFocusedWindow);
+        const focusRecovery = await focusUnfocusedBrowserWindow(entry.url, timings, lastFocusedWindow, cycleAll);
         timings.focusCheckMs = performance.now() - focusCheckStartedAt;
         if (focusRecovery) {
             logBenchmark({
@@ -57,7 +62,7 @@ chrome.commands.onCommand.addListener(async (command) => {
         }
         const siteActionStartedAt = performance.now();
         const currentTab = lastFocusedWindow?.tabs?.find((tab) => tab.active);
-        await focusOrOpen(entry.url, entry.matchBehavior, timings, currentTab);
+        await focusOrOpen(entry.url, cycleAll, false, timings, currentTab);
         timings.siteActionMs = performance.now() - siteActionStartedAt;
         logBenchmark({ command, outcome: "site-activated", ...timings, totalMs: performance.now() - commandStartedAt });
     } catch (error) {
@@ -72,12 +77,12 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 /**
- * If Brave is not focused, focus its most recently used normal window. When
- * that window is already on the requested site, consume this invocation so it
- * only restores focus; otherwise, run the site action using first-match mode.
+ * If Brave is not focused, restore its most recently used window. When that
+ * window is already on the requested site and cycling is off, consume this
+ * invocation so it only restores focus.
  * @returns {Promise<{siteAction: boolean}|null>} Recovery result, or null when Brave is already focused.
  */
-async function focusUnfocusedBrowserWindow(rawUrl, timings, lastFocused) {
+async function focusUnfocusedBrowserWindow(rawUrl, timings, lastFocused, cycleAll) {
     if (lastFocused?.focused) return null;
 
     let target = lastFocused?.id !== undefined && lastFocused.id !== chrome.windows.WINDOW_ID_NONE
@@ -101,8 +106,8 @@ async function focusUnfocusedBrowserWindow(rawUrl, timings, lastFocused) {
     await measureApi(timings, "focusBrowserWindow", () =>
         chrome.windows.update(target.id, { focused: true })
     );
-    if (activeTabMatches) return { siteAction: false };
-    await focusOrOpen(rawUrl, "first", timings, activeTab, matchingTabs);
+    if (activeTabMatches && !cycleAll) return { siteAction: false };
+    await focusOrOpen(rawUrl, cycleAll, false, timings, activeTab, matchingTabs);
     return { siteAction: true };
 }
 
@@ -152,7 +157,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (!request?.url) return false;
     const startedAt = performance.now();
     const timings = createRequestTimings(startedAt);
-    focusOrOpen(request.url, request.matchBehavior, timings)
+    getHotkeySettings(timings).then((settings) => focusOrOpen(request.url, settings.cycleAll !== false, request.incognito === true, timings))
         .then(() => {
             logBenchmark({
                 command: "picker-selection",
@@ -174,24 +179,28 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
  * @param {string} rawUrl Configured website URL.
  * @returns {Promise<void>}
  */
-async function focusOrOpen(rawUrl, matchBehavior = "first", timings = {}, knownActiveTab = null, knownMatchingTabs = null) {
+async function focusOrOpen(rawUrl, cycleAll = true, incognito = false, timings = {}, knownActiveTab = null, knownMatchingTabs = null) {
     const url = ensureHttp(rawUrl);
     const wwwUrl = url.replace(/^(https?:\/\/)/i, "$1www.");
-    const tabs = knownMatchingTabs ?? await measureApi(timings, "matchingTabsQuery", () =>
-        chrome.tabs.query({ url: [urlPattern(url), urlPattern(wwwUrl)] })
+    const queriedTabs = knownMatchingTabs ?? await measureApi(timings, "matchingTabsQuery", () =>
+        chrome.tabs.query({})
+    );
+    const tabs = queriedTabs.filter((tab) =>
+        [url, wwwUrl].some((baseUrl) => isWithinConfiguredUrl(tab.url || tab.pendingUrl, baseUrl))
     );
     let currentTabs = knownActiveTab ? [knownActiveTab] : [];
-    if (matchBehavior === "cycle" && !knownActiveTab) {
-        currentTabs = await measureApi(timings, "activeTabQuery", () =>
-            chrome.tabs.query({ active: true, lastFocusedWindow: true })
+    if (cycleAll && !knownActiveTab) {
+        const lastFocusedWindow = await measureApi(timings, "activeTabWindowQuery", () =>
+            chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] })
         );
+        currentTabs = lastFocusedWindow?.tabs?.filter((tab) => tab.active) || [];
     }
 
     if (tabs.length) {
         // There is one active tab per browser window. Use the focused window so
         // the active match reflects the tab the user just cycled to.
         const activeMatchIndex = tabs.findIndex((tab) => tab.id === currentTabs[0]?.id);
-        const nextIndex = matchBehavior === "cycle" && activeMatchIndex >= 0
+        const nextIndex = cycleAll && activeMatchIndex >= 0
             ? (activeMatchIndex + 1) % tabs.length
             : 0;
         const selected = tabs[nextIndex];
@@ -203,14 +212,40 @@ async function focusOrOpen(rawUrl, matchBehavior = "first", timings = {}, knownA
         }
         timings.matchCount = tabs.length;
     } else {
-        const newTab = await measureApi(timings, "createTab", () =>
-            chrome.tabs.create({ url, active: true })
-        );
+        if (incognito) {
+            try {
+                const newWindow = await measureApi(timings, "createIncognitoWindow", () =>
+                    chrome.windows.create({ url, incognito: true, focused: true })
+                );
+                timings.matchCount = 0;
+                return newWindow;
+            } catch (error) {
+                if (/incognito|private/i.test(error.message || "")) {
+                    throw new Error("Enable ‘Allow in incognito’ for Tab Focus Hotkeys in chrome://extensions, then try again.");
+                }
+                throw error;
+            }
+        }
+        const newTab = await measureApi(timings, "createTab", () => chrome.tabs.create({ url, active: true }));
         // Creating an active tab does not focus its browser window.
         await measureApi(timings, "focusCreatedTabWindow", () =>
             chrome.windows.update(newTab.windowId, { focused: true })
         );
         timings.matchCount = 0;
+    }
+}
+
+/** Match a configured HTTP(S) URL and its descendant paths. */
+function isWithinConfiguredUrl(candidateUrl, baseUrl) {
+    if (!candidateUrl) return false;
+    try {
+        const candidate = new URL(candidateUrl);
+        const base = new URL(baseUrl);
+        const basePath = base.pathname.replace(/\/$/, "") || "/";
+        return candidate.origin === base.origin &&
+            (candidate.pathname === basePath || candidate.pathname.startsWith(`${basePath === "/" ? "" : basePath}/`));
+    } catch {
+        return false;
     }
 }
 
@@ -260,12 +295,13 @@ async function getHotkeySettings(timings) {
     while (!settingsCache) {
         if (!settingsLoadPromise) {
             const revision = settingsRevision;
-            settingsLoadPromise = chrome.storage.sync.get(["mode", "hotkeys"])
+            settingsLoadPromise = chrome.storage.sync.get(["mode", "hotkeys", "cycleAll"])
                 .then((stored) => {
                     if (revision === settingsRevision) {
                         settingsCache = {
                             mode: stored.mode || "picker",
-                            hotkeys: Array.isArray(stored.hotkeys) ? stored.hotkeys : []
+                            hotkeys: Array.isArray(stored.hotkeys) ? stored.hotkeys : [],
+                            cycleAll: stored.cycleAll !== false
                         };
                     }
                 })

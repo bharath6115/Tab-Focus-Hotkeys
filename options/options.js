@@ -3,12 +3,14 @@ const modeInputs = [...document.querySelectorAll('input[name="mode-picker"]')];
 const hybridToggle = document.getElementById("hybrid-mode-toggle");
 const entriesHost = document.getElementById("site-entries");
 const status = document.getElementById("status");
+const cycleAllToggle = document.getElementById("cycle-all-toggle");
 const commandNames = Array.from({ length: 10 }, (_, index) => `site-${index + 1}`);
 const editorKind = (mode) => mode === "picker" ? "picker" : "direct";
 let currentMode = "direct";
 let currentEditorMode = "direct";
 let draftDirect = [];
 let draftPicker = [];
+let cycleAll = true;
 let savedState = null;
 let shortcutsByCommand = new Map();
 
@@ -17,7 +19,7 @@ function readEditor(mode = currentEditorMode, includeIncomplete = false) {
     return [...entriesHost.querySelectorAll(".tfh-entry")].map((row) => ({
         ...(kind === "direct" ? { command: row.querySelector("select[name=command]").value } : { shortcut: row.querySelector("input[name=shortcut]").value.trim() }),
         url: row.querySelector("input[name=url]").value.trim(),
-        matchBehavior: row.querySelector("input[name=cycle]").checked ? "cycle" : "first"
+        incognito: row.querySelector("input[name=incognito]").checked
     })).filter((entry) => includeIncomplete || (entry.url && (kind === "direct" ? entry.command : entry.shortcut)));
 }
 
@@ -33,8 +35,8 @@ function renderEditor(mode, entries) {
         const row = template.content.firstElementChild.cloneNode(true);
         const urlInput = row.querySelector("input[name=url]");
         urlInput.value = value.url || "";
-        row.querySelector("input[name=cycle]").checked = value.matchBehavior !== "first";
-        row.querySelector("input[name=cycle]").addEventListener("change", detectChanges);
+        row.querySelector("input[name=incognito]").checked = value.incognito === true;
+        row.querySelector("input[name=incognito]").addEventListener("change", detectChanges);
         if (kind === "direct") {
             const select = row.querySelector("select[name=command]");
             for (const [index, command] of commandNames.entries()) {
@@ -76,7 +78,7 @@ function syncModeDisplay() {
 }
 
 function stateSnapshot() {
-    return JSON.stringify({ mode: currentMode, direct: draftDirect, picker: draftPicker });
+    return JSON.stringify({ mode: currentMode, direct: draftDirect, picker: draftPicker, cycleAll });
 }
 
 async function refreshCommandShortcuts() {
@@ -96,8 +98,10 @@ function detectChanges() {
     const button = document.getElementById("save");
     const editorChanged = JSON.stringify(readEditor()) !== JSON.stringify(editorKind(currentEditorMode) === "direct" ? draftDirect : draftPicker);
     const modeChanged = currentMode !== savedState.mode;
-    button.classList.toggle("tfh-primary", editorChanged || modeChanged || stateSnapshot() !== JSON.stringify(savedState));
+    button.classList.toggle("tfh-primary", editorChanged || modeChanged || cycleAll !== savedState.cycleAll || stateSnapshot() !== JSON.stringify(savedState));
 }
+
+cycleAllToggle.addEventListener("change", () => { cycleAll = cycleAllToggle.checked; detectChanges(); });
 
 modeInputs.forEach((modeInput) => modeInput.addEventListener("change", () => {
     if (!modeInput.checked) return;
@@ -147,8 +151,8 @@ document.getElementById("save").addEventListener("click", async () => {
         status.textContent = "Each picker website needs a different key.";
         return;
     }
-    await chrome.storage.sync.set({ mode: currentMode, hotkeys: draftDirect, pickerHotkeys: draftPicker, cycleDefaultMigrated: true });
-    savedState = { mode: currentMode, direct: structuredClone(draftDirect), picker: structuredClone(draftPicker) };
+    await chrome.storage.sync.set({ mode: currentMode, hotkeys: draftDirect, pickerHotkeys: draftPicker, cycleAll });
+    savedState = { mode: currentMode, direct: structuredClone(draftDirect), picker: structuredClone(draftPicker), cycleAll };
     syncModeDisplay();
     status.textContent = "Settings saved.";
     detectChanges();
@@ -159,6 +163,8 @@ document.getElementById("cancel").addEventListener("click", () => {
     draftDirect = structuredClone(savedState.direct);
     draftPicker = structuredClone(savedState.picker);
     currentMode = savedState.mode;
+    cycleAll = savedState.cycleAll;
+    cycleAllToggle.checked = cycleAll;
     currentEditorMode = savedState.mode === "picker" ? "picker" : "direct";
     status.textContent = "Unsaved changes discarded.";
     renderEditor(currentEditorMode, editorKind(currentEditorMode) === "direct" ? draftDirect : draftPicker);
@@ -172,6 +178,7 @@ document.getElementById("export-settings").addEventListener("click", async () =>
         format: "tab-focus-hotkeys",
         version: 1,
         mode: currentMode,
+        cycleAll,
         hotkeys: draftDirect,
         pickerHotkeys: draftPicker,
         commandShortcuts: chromeCommands
@@ -210,11 +217,11 @@ document.getElementById("import-file").addEventListener("change", async (event) 
                 if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error("Website URLs must use HTTP or HTTPS.");
                 if (mode === "direct") {
                     if (!commandNames.includes(site.command)) throw new Error("A direct website has an invalid command slot.");
-                    return { command: site.command, url, matchBehavior: site.matchBehavior === "first" ? "first" : "cycle" };
+                    return { command: site.command, url, incognito: site.incognito === true };
                 }
                 const shortcut = typeof site.shortcut === "string" ? site.shortcut.trim() : "";
                 if (!/^[a-z0-9]$/i.test(shortcut)) throw new Error("Launcher keys must be one letter or number.");
-                return { shortcut: shortcut.toLocaleUpperCase(), url, matchBehavior: site.matchBehavior === "first" ? "first" : "cycle" };
+                return { shortcut: shortcut.toLocaleUpperCase(), url, incognito: site.incognito === true };
             });
             const identifiers = normalized.map((site) => mode === "direct" ? site.command : site.shortcut.toLocaleUpperCase());
             if (new Set(identifiers).size !== identifiers.length) throw new Error(mode === "direct" ? "Direct command slots must be unique." : "Launcher keys must be unique.");
@@ -222,6 +229,8 @@ document.getElementById("import-file").addEventListener("change", async (event) 
         };
         draftDirect = validateSites(backup.hotkeys, "direct");
         draftPicker = validateSites(backup.pickerHotkeys, "picker");
+        cycleAll = backup.cycleAll !== false;
+        cycleAllToggle.checked = cycleAll;
         currentMode = backup.mode;
         currentEditorMode = backup.mode === "picker" ? "picker" : "direct";
         renderEditor(currentEditorMode, editorKind(currentEditorMode) === "direct" ? draftDirect : draftPicker);
@@ -238,24 +247,22 @@ document.getElementById("import-file").addEventListener("change", async (event) 
 });
 
 async function loadSettings() {
-    const [{ mode, hotkeys = [], pickerHotkeys, cycleDefaultMigrated }, commands] = await Promise.all([
-        chrome.storage.sync.get(["mode", "hotkeys", "pickerHotkeys", "cycleDefaultMigrated"]),
+    const [{ mode, hotkeys = [], pickerHotkeys, cycleAll: storedCycleAll }, commands] = await Promise.all([
+        chrome.storage.sync.get(["mode", "hotkeys", "pickerHotkeys", "cycleAll"]),
         chrome.commands.getAll()
     ]);
-    const defaultBehavior = cycleDefaultMigrated ? "first" : "cycle";
+    cycleAll = storedCycleAll !== false;
+    cycleAllToggle.checked = cycleAll;
     shortcutsByCommand = new Map(commands.map((command) => [command.name, command.shortcut]));
     document.getElementById("launcher-shortcut-value").textContent = shortcutsByCommand.get("jump") || "Not assigned";
     document.getElementById("hybrid-launcher-shortcut-value").textContent = shortcutsByCommand.get("jump") || "Not assigned";
-    draftDirect = hotkeys.filter((item) => item.command && item.url).map(({ command, url, matchBehavior }) => ({ command, url, matchBehavior: matchBehavior === "first" ? defaultBehavior : "cycle" }));
+    draftDirect = hotkeys.filter((item) => item.command && item.url).map(({ command, url, incognito }) => ({ command, url, incognito: incognito === true }));
     draftPicker = Array.isArray(pickerHotkeys)
-        ? pickerHotkeys.filter((item) => item.url && item.shortcut).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? defaultBehavior : "cycle" }))
-        : hotkeys.filter((item) => item.shortcut && item.url).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? defaultBehavior : "cycle" }));
-    if (!cycleDefaultMigrated) {
-        await chrome.storage.sync.set({ hotkeys: draftDirect, pickerHotkeys: draftPicker, cycleDefaultMigrated: true });
-    }
+        ? pickerHotkeys.filter((item) => item.url && item.shortcut).map(({ shortcut, url, incognito }) => ({ shortcut, url, incognito: incognito === true }))
+        : hotkeys.filter((item) => item.shortcut && item.url).map(({ shortcut, url, incognito }) => ({ shortcut, url, incognito: incognito === true }));
     currentMode = mode || (draftPicker.length && !draftDirect.length ? "picker" : "direct");
     currentEditorMode = currentMode === "picker" ? "picker" : "direct";
-    savedState = { mode: currentMode, direct: structuredClone(draftDirect), picker: structuredClone(draftPicker) };
+    savedState = { mode: currentMode, direct: structuredClone(draftDirect), picker: structuredClone(draftPicker), cycleAll };
     renderEditor(currentEditorMode, editorKind(currentEditorMode) === "direct" ? draftDirect : draftPicker);
 }
 

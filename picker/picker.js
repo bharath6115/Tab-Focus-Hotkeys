@@ -18,7 +18,7 @@ async function handlePickerKey(event) {
     }
 
     try {
-        const response = await chrome.runtime.sendMessage({ url: entry.url, matchBehavior: entry.matchBehavior });
+        const response = await chrome.runtime.sendMessage({ url: entry.url, incognito: entry.incognito === true });
         if (response?.status === "error") {
             document.getElementById("result").textContent = response.message || "The request could not be completed.";
             return;

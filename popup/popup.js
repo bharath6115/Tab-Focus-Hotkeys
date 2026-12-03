@@ -43,10 +43,10 @@ document.getElementById("add-site").addEventListener("click", async () => {
     if (mode === "direct" || mode === "hybrid") {
         const command = commandSelect.value;
         if (!command) { status.textContent = "All 10 website slots are in use."; return; }
-        directSites.push({ command, url: currentTab.url, matchBehavior: "cycle" });
+        directSites.push({ command, url: currentTab.url, incognito: false });
     }
     if (mode === "picker" || mode === "hybrid") {
-        pickerSites.push({ shortcut, url: currentTab.url, matchBehavior: "cycle" });
+        pickerSites.push({ shortcut, url: currentTab.url, incognito: false });
     }
     await saveSites();
     status.textContent = "Website added.";
@@ -60,10 +60,10 @@ document.getElementById("shortcut-link").addEventListener("click", (event) => { 
 async function init() {
     const [stored, tabs] = await Promise.all([chrome.storage.sync.get(["mode", "hotkeys", "pickerHotkeys"]), chrome.tabs.query({ active: true, currentWindow: true })]);
     mode = stored.mode || "direct";
-    directSites = (stored.hotkeys || []).filter((site) => site.command && site.url).map(({ command, url, matchBehavior }) => ({ command, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }));
+    directSites = (stored.hotkeys || []).filter((site) => site.command && site.url).map(({ command, url, incognito }) => ({ command, url, incognito: incognito === true }));
     pickerSites = Array.isArray(stored.pickerHotkeys)
-        ? stored.pickerHotkeys.filter((site) => site.shortcut && site.url).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }))
-        : (stored.hotkeys || []).filter((site) => site.shortcut && site.url).map(({ shortcut, url, matchBehavior }) => ({ shortcut, url, matchBehavior: matchBehavior === "first" ? "first" : "cycle" }));
+        ? stored.pickerHotkeys.filter((site) => site.shortcut && site.url).map(({ shortcut, url, incognito }) => ({ shortcut, url, incognito: incognito === true }))
+        : (stored.hotkeys || []).filter((site) => site.shortcut && site.url).map(({ shortcut, url, incognito }) => ({ shortcut, url, incognito: incognito === true }));
     currentTab = tabs[0] || null;
     const label = document.getElementById("current-site");
     if (currentTab?.url && /^https?:\/\//i.test(currentTab.url)) { label.textContent = currentTab.title || hostLabel(currentTab.url); label.title = currentTab.url; }

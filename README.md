@@ -22,7 +22,8 @@ Choose between **Website Hotkeys**, **Tab Launcher**, or **Hybrid** mode. Hybrid
 - **Tab Launcher:** Open a launcher and select websites using assigned letters or numbers.
 - **Hybrid Mode:** Use both shortcut systems simultaneously.
 - **Smart Tab Matching:** Find existing tabs, including nested paths and `www.` equivalents. Open a new tab if no match exists.
-- **Tab Cycling:** Choose between focusing the first matching tab or cycling through matches.
+- **Tab Cycling:** Use a global setting to focus the first matching tab or cycle through matches.
+- **Incognito Websites:** Choose whether to use an incognito window when no matching tab is already open.
 - **Import/Export:** Back up and restore modes, website lists, and shortcut mappings.
 
 ## Screenshots
@@ -81,7 +82,7 @@ Use the popup to:
 
 ### Settings Page
 
-Manage website lists, shortcut assignments, and tab-cycling preferences. Changes take effect after selecting **Save settings**.
+Manage website lists, shortcut assignments, the global tab-cycling toggle, and per-website incognito behavior. Changes take effect after selecting **Save settings**. To open websites in incognito, enable **Allow in incognito** for the extension in Chrome's extension settings.
 
 ### Chrome Shortcuts
 
@@ -136,7 +137,7 @@ Tab-Focus-Hotkeys/
 
 - The service worker caches `mode` and `hotkeys` for its lifetime and invalidates the cache when the corresponding storage keys change.
 - Website commands retrieve the focused window and settings concurrently.
-- Matching tabs are queried using the configured URL and its `www.` equivalent.
+- Matching tabs include regular and incognito windows for the configured URL and its `www.` equivalent. The per-website Incognito option applies only when no matching tab is open.
 - The active-tab query is only needed when cycling is enabled and the current tab is not already available.
 - Each shortcut or launcher selection has a **3-second deadline**. On timeout, subsequent API calls are skipped and a `timed-out` outcome is logged. Already-running Chrome API calls cannot be cancelled.
 - Benchmark logging uses the `[Tab Focus Hotkeys benchmark]` prefix and records individual API timings and total command handling time.
@@ -145,10 +146,10 @@ Tab-Focus-Hotkeys/
 
 | API call | What it returns and why it is used |
 | --- | --- |
-| `chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] })` | The most recently focused normal Brave window, its tabs, and whether it currently has focus. The active tab is reused for cycling; if the window is unfocused, the service worker decides whether to restore focus only or also open the requested site. |
+| `chrome.windows.getLastFocused({ populate: true })` | The most recently focused browser window, its tabs, and whether it currently has focus. Used by website commands to decide whether to restore focus and perform the site action. |
 | `chrome.windows.getAll({ populate: true, windowTypes: ["normal"] })` | Fallback list of normal windows if `getLastFocused` does not return a usable window. |
 | `chrome.tabs.query({ url: [pattern, wwwPattern] })` | All open tabs matching the configured URL or its `www.` equivalent. The service worker selects from this list or opens the configured URL if it is empty. During focus recovery, this result is reused for the site action. |
-| `chrome.tabs.query({ active: true, lastFocusedWindow: true })` | The active tab in the last-focused window. Used to find the current position in the match list when cycling is enabled but no active tab was already supplied (for example, a Tab Launcher selection). It is skipped for first-match behavior. |
+| `chrome.windows.getLastFocused({ populate: true, windowTypes: ["normal"] })` | The active tab in the last-focused browser window, excluding popup windows such as the Tab Launcher. Used to find the current position in the all-window match list when cycling is enabled. It is skipped for first-match behavior. |
 | `chrome.tabs.query({ active: true, currentWindow: true })` | The active tab in the popup’s current browser window, so **Add current website** can use the page that is open. |
 | `chrome.windows.getAll({ populate: true })` | Used by the launcher to find an already-open Tab Launcher window and focus it instead of creating another one. |
 
@@ -174,8 +175,6 @@ Most operations completed quickly, although occasional Chrome API stalls caused 
 | `storage` | Store extension settings. |
 | HTTP/HTTPS host permissions | Match tabs across websites. |
 
-Settings use `chrome.storage.sync` and can synchronize with the signed-in Chrome profile.
+Settings use `chrome.storage.sync` and can synchronize with the signed-in Chrome profile. Incognito access must also be enabled for the extension in Chrome.
 
 ## TODO
-
-- Add a global option or per-website setting to open websites in a private or regular window by default.

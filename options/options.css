@@ -254,6 +254,20 @@ a:focus-visible {
     margin-bottom: 20px;
 }
 
+.tfh-list-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tfh-hybrid-toggle.tfh-list-cycle-toggle {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+}
+
+.tfh-incognito-note { margin: 0 0 16px; color: var(--muted); font-size: var(--fs-xs); }
+
 .tfh-add-button {
     display: inline-flex;
     align-items: center;
@@ -275,7 +289,7 @@ a:focus-visible {
 .tfh-column-head,
 .tfh-entry {
     display: grid;
-    grid-template-columns: 30px minmax(140px, 1.7fr) minmax(230px, 3fr) minmax(130px, 1.5fr) 72px;
+    grid-template-columns: 200px minmax(230px, 3fr) minmax(130px, 1.5fr) 90px 72px;
     gap: 12px;
     align-items: center;
 }
@@ -310,7 +324,32 @@ a:focus-visible {
     border-radius: 3px;
     accent-color: var(--accent);
 }
-.tfh-cycle-heading { text-align: center; }
+.tfh-cycle-heading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.tfh-help-tooltip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0;
+    cursor: help;
+}
+
+.tfh-help-tooltip:focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: 2px;
+}
 
 .tfh-assigned-heading[hidden] {
     display: none;
@@ -318,7 +357,7 @@ a:focus-visible {
 
 .tfh-sites-panel .tfh-picker-entries .tfh-entry,
 .tfh-sites-panel .tfh-column-head:has(+ .tfh-picker-entries) {
-    grid-template-columns: 30px minmax(100px, 1.15fr) minmax(135px, 2fr) 54px;
+    grid-template-columns: 200px minmax(135px, 2fr) 90px 54px;
 }
 
 .tfh-sites-panel .tfh-picker-entries .tfh-shortcut-value {
@@ -441,17 +480,17 @@ a:focus-visible {
     }
 
     .tfh-entry {
-        grid-template-columns: 28px minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         gap: 8px;
     }
 
-    .tfh-entry> :nth-child(2),
+    .tfh-entry> :nth-child(1),
     .tfh-entry input[name=url] {
-        grid-column: 2 / -1;
+        grid-column: 1 / -1;
     }
 
     .tfh-entry .tfh-shortcut-value {
-        grid-column: 2;
+        grid-column: 1;
     }
 
     .tfh-entry button[name=remove] {
@@ -459,10 +498,8 @@ a:focus-visible {
     }
 
     .tfh-entry .tfh-cycle-checkbox {
-        grid-column: 1;
-        grid-row: 1 / span 3;
-        align-self: start;
-        margin-top: 8px;
+        grid-column: 2;
+        justify-self: center;
     }
 
     .tfh-footer {
@@ -490,6 +527,8 @@ a:focus-visible {
         align-items: flex-start;
         flex-direction: column;
     }
+
+    .tfh-list-actions { flex-wrap: wrap; }
 }
 
 /* Full-page split: workflow and help on the left, site editor on the right. */
@@ -810,7 +849,7 @@ a:focus-visible {
 
 .tfh-sites-panel .tfh-column-head,
 .tfh-sites-panel .tfh-entry {
-    grid-template-columns: 30px minmax(100px, 1.15fr) minmax(135px, 2fr) minmax(90px, 1.2fr) 54px;
+    grid-template-columns: 200px minmax(200px, 2.7fr) minmax(120px, 1.4fr) 90px 54px;
     gap: 8px;
 }
 
@@ -927,17 +966,17 @@ a:focus-visible {
     }
 
     .tfh-sites-panel .tfh-entry {
-        grid-template-columns: 28px minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         gap: 8px;
     }
 
-    .tfh-sites-panel .tfh-entry> :nth-child(2),
+    .tfh-sites-panel .tfh-entry> :nth-child(1),
     .tfh-sites-panel .tfh-entry input[name=url] {
-        grid-column: 2 / -1;
+        grid-column: 1 / -1;
     }
 
     .tfh-sites-panel .tfh-entry .tfh-shortcut-value {
-        grid-column: 2;
+        grid-column: 1;
     }
 
     .tfh-sites-panel .tfh-entry button[name=remove] {
@@ -945,10 +984,8 @@ a:focus-visible {
     }
 
     .tfh-sites-panel .tfh-entry .tfh-cycle-checkbox {
-        grid-column: 1;
-        grid-row: 1 / span 3;
-        align-self: start;
-        margin-top: 8px;
+        grid-column: 2;
+        justify-self: center;
     }
 
     .tfh-sites-panel .tfh-footer {

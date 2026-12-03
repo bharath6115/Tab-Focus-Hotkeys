@@ -92,26 +92,30 @@
                             <h2 id="sites-title">Websites</h2>
                             <p>Website lists are kept separately for each mode.</p>
                         </div>
-                        <button id="add-site" class="tfh-add-button" type="button"><span aria-hidden="true">+</span> Add website</button>
+                        <div class="tfh-list-actions">
+                            <label class="tfh-hybrid-toggle tfh-list-cycle-toggle"><input id="cycle-all-toggle" type="checkbox"><span class="tfh-hybrid-toggle-copy"><strong>Cycle matching tabs</strong><small>All websites</small></span></label>
+                            <button id="add-site" class="tfh-add-button" type="button"><span aria-hidden="true">+</span> Add website</button>
+                        </div>
                     </header>
+                    <p class="tfh-incognito-note">Incognito is used only when no matching tab is open. Enable “Allow in incognito” for this extension in Chrome’s extension settings.</p>
 
-                    <div class="tfh-column-head"><span class="tfh-cycle-heading" title="Cycle through matching tabs">Cycle</span><span>Command / key</span><span>Website URL</span><span class="tfh-assigned-heading">Assigned shortcut</span><span></span></div>
+                    <div class="tfh-column-head"><span>Command / key</span><span>Website URL</span><span class="tfh-assigned-heading">Assigned shortcut</span><span class="tfh-cycle-heading">Incognito <span class="tfh-help-tooltip" tabindex="0" title="If no matching tab is open, this opens the website in an incognito window. Matching and cycling include both normal and incognito tabs." aria-label="Incognito behavior help">?</span></span><span></span></div>
                     <div id="site-entries"></div>
                     <template id="direct-entry-template">
                         <div class="tfh-entry">
-                            <input class="tfh-cycle-checkbox" name="cycle" type="checkbox" aria-label="Cycle through matching tabs">
                             <select name="command" aria-label="Website command"></select>
                             <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
                             <span class="tfh-shortcut-value">Unassigned</span>
+                            <input class="tfh-cycle-checkbox" name="incognito" type="checkbox" aria-label="Open in incognito if no matching tab is open">
                             <button name="remove" type="button" aria-label="Remove website">Remove</button>
                         </div>
                     </template>
                     <template id="picker-entry-template">
                         <div class="tfh-entry">
-                            <input class="tfh-cycle-checkbox" name="cycle" type="checkbox" aria-label="Cycle through matching tabs">
                             <input name="shortcut" type="text" maxlength="1" placeholder="G" aria-label="Picker key" autocomplete="off" spellcheck="false">
                             <input name="url" type="url" placeholder="https://example.com" aria-label="Website URL">
                             <span class="tfh-shortcut-value">Single letter in Tab Launcher</span>
+                            <input class="tfh-cycle-checkbox" name="incognito" type="checkbox" aria-label="Open in incognito if no matching tab is open">
                             <button name="remove" type="button" aria-label="Remove website">Remove</button>
                         </div>
                     </template>
